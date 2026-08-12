@@ -1,0 +1,36 @@
+version: '3.9'
+
+# ============================================================
+# HR Management System — Docker Compose
+#
+# Development:  docker compose up
+# Production:   docker compose -f docker-compose.yml -f docker-compose.prod.yml up
+# ============================================================
+
+services:
+  hr-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    image: hr-management:latest
+    container_name: hr-management-app
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    labels:
+      - "com.hr-system.service=frontend"
+      - "com.hr-system.version=1.0.0"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
